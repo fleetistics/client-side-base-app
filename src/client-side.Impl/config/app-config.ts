@@ -5,6 +5,8 @@ export type EmailMode = 'UniqueUserName' | 'UniqueEmail';
 
 export const APP_CONFIG = {
   APP_NAME: "Flt Proto App",
+  // Recipient of the "Report a problem" e-mail offered after logs are uploaded.
+  SUPPORT_EMAIL: "support@fleetistics.com",
   BASE_URL,
   BASE_API_URL: BASE_URL + "/api/",
   InstandMediaUpload: true,

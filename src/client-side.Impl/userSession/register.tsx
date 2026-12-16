@@ -5,7 +5,7 @@ import { Alert, AlertDescription } from '@/app.Commons/components/controls/alert
 import { Button } from '@/app.Commons/components/controls/button';
 import { Text } from '@/app.Commons/components/controls/text';
 import { useRegisterUser } from '@/client-side.Commons/dataLayer/api/auth/accountApi';
-import { getErrorMessage, getErrorStatus, getFieldErrors } from '@/client-side.Commons/dataLayer/core/apiError';
+import { getErrorDisplayMessage, getErrorStatus, getFieldErrors } from '@/client-side.Commons/dataLayer/core/apiError';
 import { APP_CONFIG } from '@/client-side.Impl/config/app-config';
 import { AuthCard, AuthField } from '@/client-side.Impl/userSession/auth-card';
 import type { NoAuthNavigation } from '@/client-side.Impl/userSession/noauth-routes';
@@ -14,11 +14,12 @@ type FormValues = {
   UserName: string;
   Email: string;
   DisplayName: string;
-  FullName: string;
+  FirstName: string;
+  LastName: string;
   Phone: string;
 };
 
-const FIELDS: FieldPath<FormValues>[] = ['UserName', 'Email', 'DisplayName', 'FullName', 'Phone'];
+const FIELDS: FieldPath<FormValues>[] = ['UserName', 'Email', 'DisplayName', 'FirstName', 'LastName', 'Phone'];
 
 // In UniqueEmail mode the e-mail is the login name and there is no user name to ask for.
 const ASK_USER_NAME = APP_CONFIG.EmailMode !== 'UniqueEmail';
@@ -34,7 +35,7 @@ export function RegisterPage() {
   const navigation = useNavigation<NoAuthNavigation>();
   const [registerUser, registerState] = useRegisterUser();
   const { control, handleSubmit, setError } = useForm<FormValues>({
-    defaultValues: { UserName: '', Email: '', DisplayName: '', FullName: '', Phone: '' },
+    defaultValues: { UserName: '', Email: '', DisplayName: '', FirstName: '', LastName: '', Phone: '' },
   });
 
   const onSubmit = handleSubmit(async (values) => {
@@ -44,7 +45,8 @@ export function RegisterPage() {
         Email: values.Email.trim(),
         DisplayName: values.DisplayName.trim(),
         // Optional fields are left out when empty rather than sent as "".
-        ...(values.FullName.trim() ? { FullName: values.FullName.trim() } : {}),
+        ...(values.FirstName.trim() ? { FirstName: values.FirstName.trim() } : {}),
+        ...(values.LastName.trim() ? { LastName: values.LastName.trim() } : {}),
         ...(values.Phone.trim() ? { Phone: values.Phone.trim() } : {}),
       }).unwrap();
     } catch (error) {
@@ -63,8 +65,8 @@ export function RegisterPage() {
   const generalError =
     registerState.isError && !FIELDS.some((field) => fieldErrors[field])
       ? getErrorStatus(registerState.error) === 429
-        ? getErrorMessage(registerState.error, 'Too many attempts — please try again later')
-        : getErrorMessage(registerState.error, 'Could not create the account — please try again')
+        ? getErrorDisplayMessage(registerState.error, 'Too many attempts — please try again later')
+        : getErrorDisplayMessage(registerState.error, 'Could not create the account — please try again')
       : undefined;
 
   const field = (
@@ -129,9 +131,13 @@ export function RegisterPage() {
             { validate: (v) => v.trim() !== '' || 'Enter a display name' },
             { testID: 'register-display-name-input', autoComplete: 'nickname' }
           )}
-          {field('FullName', 'Full name (optional)', undefined, {
-            testID: 'register-full-name-input',
-            autoComplete: 'name',
+          {field('FirstName', 'First name (optional)', undefined, {
+            testID: 'register-first-name-input',
+            autoComplete: 'given-name',
+          })}
+          {field('LastName', 'Last name (optional)', undefined, {
+            testID: 'register-last-name-input',
+            autoComplete: 'family-name',
           })}
           {field(
             'Phone',

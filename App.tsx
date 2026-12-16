@@ -14,17 +14,18 @@ import { MainRouter } from '@/navigator/main-router';
 import { useColorScheme } from '@/uiColorScheme/useColorScheme';
 import { useEffect } from 'react';
 import { hideSplash } from 'react-native-splash-view';
-import { InitAppStateListener } from '@/app.Commons/services/app-state-context';
+import { KeyboardProvider } from 'react-native-keyboard-controller';
 import { MediaUploadService } from '@/app.Commons/services/media-uploader/mediaUploadService';
-import { TeamContextService } from '@/app.Commons/services/team/teamContextService';
+import { AppStateContext } from '@/client-side.Commons/services/missions/app-state-context';
+import { AppStateContextImpl } from '@/app.Commons/services/app-state-context-impl';
+import { CheckActiveMission } from '@/client-side.Commons/bootstrap/check-active-mission';
 import { initLogger } from '@/app.Commons/services/logging/logger';
 import { initCrashReporting } from '@/app.Commons/services/crashReporting/crashReporting';
 import { AppErrorBoundary } from '@/app.Commons/lib/app-error-boundary';
 import { initI18n } from '@/client-side.Commons/i18n/i18n';
 import { useTranslationUpdater } from '@/client-side.Commons/i18n/translationUpdater';
 import { reactNativeI18nPlatform } from '@/app.Commons/i18n/platform';
-import { LocationInitializer } from '@/app.Commons/bootstrap/location-initializer';
-import { User } from 'lucide-react-native';
+import { LocationInitializer } from '@/app.Commons/services/location/location-initializer';
 import { UserSettingsProvider } from '@/client-side.Commons/bootstrap/user-settings-provider';
 import { setE2EMode, isE2EMode } from '@/app.Commons/testSupport/e2e-mode';
 import { E2EMockLocation } from '@/app.Commons/testSupport/e2e-mock-location';
@@ -48,6 +49,9 @@ GlobalAlert.SetInstance(new GlobalAlertImpl());
 // The token refresh must complete while backgrounded (location uploads need it); RN's fetch can't (see timer-free-fetch.ts).
 setRefreshFetchFn(createTimerFreeFetch(10000));
 
+const appStateContext = new AppStateContextImpl();
+AppStateContext.SetInstance(appStateContext);
+
 MobileClientSideInfoProvider.Register();
 // Session key / rotation key in Keychain/Keystore; biometrics off until SetBiometricsEnabled(true).
 MobileSessionKeyStore.Register(USER_SESSION_CONSTS.AUTO_LOGIN_MODE);
@@ -65,9 +69,8 @@ function App({ e2eMockMap }: AppProps) {
     initLogger();
     void initCrashReporting();
     console.log('Start App');
-    InitAppStateListener();
+    appStateContext.InitAppStateListener();
     MediaUploadService.Create();
-    TeamContextService.Create();
     // Offline-first mutation queue: gives it its platform. What was queued before the app last
     // closed is loaded and sent once UserSessionProvider has a session (see
     // client-side.Commons/dataLayer/outbox).
@@ -87,14 +90,18 @@ function App({ e2eMockMap }: AppProps) {
       <Provider store={store}>
         {isE2EMode() && <E2EMockLocation />}
         <SafeAreaProvider>
+          <KeyboardProvider>
           <StatusBar barStyle={isDarkColorScheme ? 'light-content' : 'dark-content'} />
           <UserSessionProvider mockSession={isE2EMode() ? { UserId: -1, SessionId: -1, PlatformId: 1 } : undefined}>
             <UserSettingsProvider skipBlocking={isE2EMode()}>
               <LocationInitializer>
-                <MainRouter />
+                <CheckActiveMission>
+                  <MainRouter />
+                </CheckActiveMission>
               </LocationInitializer>
             </UserSettingsProvider>
           </UserSessionProvider>
+          </KeyboardProvider>
         </SafeAreaProvider>
       </Provider>
     </AppErrorBoundary>

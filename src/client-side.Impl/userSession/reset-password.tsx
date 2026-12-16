@@ -4,7 +4,7 @@ import { Alert, AlertDescription } from '@/app.Commons/components/controls/alert
 import { Button } from '@/app.Commons/components/controls/button';
 import { Text } from '@/app.Commons/components/controls/text';
 import { useRequestPasswordReset } from '@/client-side.Commons/dataLayer/api/auth/accountApi';
-import { getErrorMessage } from '@/client-side.Commons/dataLayer/core/apiError';
+import { getErrorDisplayMessage } from '@/client-side.Commons/dataLayer/core/apiError';
 import { APP_CONFIG } from '@/client-side.Impl/config/app-config';
 import { AuthCard, AuthField } from '@/client-side.Impl/userSession/auth-card';
 import type { NoAuthNavigation } from '@/client-side.Impl/userSession/noauth-routes';
@@ -73,7 +73,7 @@ export function ResetPasswordPage() {
           {requestState.isError && (
             <Alert variant="destructive">
               <AlertDescription>
-                {getErrorMessage(requestState.error, 'Could not send the request — please try again')}
+                {getErrorDisplayMessage(requestState.error, 'Could not send the request — please try again')}
               </AlertDescription>
             </Alert>
           )}

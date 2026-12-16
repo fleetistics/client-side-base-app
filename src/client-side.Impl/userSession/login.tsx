@@ -17,7 +17,7 @@ import { Eye, EyeOff } from '@/components/ui/icons';
 import { MobileGpsDeviceProvider } from './mobile-gps-device-provider';
 import { LoginRequestData } from '@/client-side.Commons/dataLayer/open-api/models/LoginRequestData';
 import { ClientSideInfoProvider } from '@/client-side.Commons/userSession/ClientSideInfoProvider';
-import { getErrorMessage, getErrorStatus } from '@/client-side.Commons/dataLayer/core/apiError';
+import { getErrorDisplayMessage, getErrorStatus } from '@/client-side.Commons/dataLayer/core/apiError';
 
 // doEnableBiometry is a device-side choice: it is not part of LoginRequestData and is never sent to the server.
 type FormValues = LoginRequestData & { doEnableBiometry: boolean };
@@ -97,9 +97,9 @@ export function LoginPage(props: { reloadSessionFunc?: () => void }) {
   }, []);
 
   // The server's own message wins; the fallbacks apply only when it sent none. Network
-  // failures (no response) are described by getErrorMessage from the original fetch error.
+  // failures (no response) are described by getErrorDisplayMessage from the original fetch error.
   const loginError = loginState.isError
-    ? getErrorMessage(
+    ? getErrorDisplayMessage(
         loginState.error,
         getErrorStatus(loginState.error) === 401
           ? 'Invalid username or password'

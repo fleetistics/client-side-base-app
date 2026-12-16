@@ -29,11 +29,7 @@ export function RootPage({ navigation }: ScreenProps<'RootPage'>) {
     }
   };
 
-  const [isReportEnabled, setIsReportEnabled] = useState(() => LocationReportEnabledManager.GetInstance().IsReportEnabled());
-  const toggleReportEnabled = (enabled: boolean) => {
-    LocationReportEnabledManager.GetInstance().SetReportEnabled(enabled);
-    setIsReportEnabled(enabled);
-  };
+
 
   // Reloads the JS bundle (not a native process restart). DevSettings.reload only works in dev builds.
   const restart = () => {
@@ -60,8 +56,8 @@ export function RootPage({ navigation }: ScreenProps<'RootPage'>) {
       <Button onPress={() => navigation.navigate('ReportIssuePage')}>
         <Text>Report an Issue</Text>
       </Button>
-      <Button onPress={() => navigation.navigate('CreateTeamPage')}>
-        <Text>Create Team</Text>
+      <Button onPress={() => navigation.navigate('CreateMissionPage')}>
+        <Text>Create Mission</Text>
       </Button>
       <Button variant="outline" onPress={() => navigation.navigate('CrashTestPage')}>
         <Text>Crash Test</Text>
@@ -78,14 +74,7 @@ export function RootPage({ navigation }: ScreenProps<'RootPage'>) {
           onValueChange={toggleBiometry}
         />
       </View>
-      <View className="flex-row items-center gap-3">
-        <Text>Location report enabled</Text>
-        <Switch
-          testID="location-report-enabled-switch"
-          value={isReportEnabled}
-          onValueChange={toggleReportEnabled}
-        />
-      </View>
+
       <Button variant="destructive" disabled={isLoggingOut} onPress={() => logout()}>
         <Text>Logout</Text>
       </Button>

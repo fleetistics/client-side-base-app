@@ -4,7 +4,7 @@ import { InitWaiter } from '@/client-side.Impl/bootstrap/init-waiter';
 import { useLoginMutation } from '@/client-side.Commons/userSession/userSessionApi';
 import { LoginRequestData } from '@/client-side.Commons/dataLayer/open-api/models/LoginRequestData';
 import { ClientSideInfoProvider } from '@/client-side.Commons/userSession/ClientSideInfoProvider';
-import { getErrorMessage } from '@/client-side.Commons/dataLayer/core/apiError';
+import { getErrorDisplayMessage } from '@/client-side.Commons/dataLayer/core/apiError';
 import { AutoLoginProvider } from './auto-login-provider';
 import { MobileGpsDeviceProvider } from './mobile-gps-device-provider';
 import { MobileSessionKeyStore } from './MobileSessionKeyStore';
@@ -50,7 +50,7 @@ export function AutoLoginPage(props: { reloadSessionFunc?: () => void }) {
       props.reloadSessionFunc?.();
     } catch (e) {
       console.warn('[auto-login] failed', e);
-      setError(getErrorMessage(e, 'Automatic sign-in failed'));
+      setError(getErrorDisplayMessage(e, 'Automatic sign-in failed'));
     } finally {
       running.current = false;
     }

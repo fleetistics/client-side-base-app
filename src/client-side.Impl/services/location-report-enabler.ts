@@ -1,9 +1,6 @@
-import { AppUserSettingsEnum } from "@/app.Commons/configs/user-settings-enum";
-import { LocationService } from "@/app.Commons/services/location/locationService";
+import { LocationService } from "@/app.Commons/services/location/location-service";
 import { IPrivateModeChangeListener, myUserLocationPrivacyApi, SetPrivateModeChangeListener } from "@/client-side.Commons/dataLayer/api/user/myUserLocationPrivacyApi";
-import { userApi } from "@/client-side.Commons/dataLayer/api/user/myUserApi";
 import { store } from "@/client-side.Commons/dataLayer/core/store";
-import { StaticAppSettings } from "@/client-side.Commons/lib/StaticAppSettings";
 import { UserSessionContext } from "@/client-side.Commons/userSession/userSessionContext";
 
 export class LocationReportEnabledManager implements IPrivateModeChangeListener {
@@ -15,8 +12,7 @@ export class LocationReportEnabledManager implements IPrivateModeChangeListener 
         try {
             const privacy = await privacyRequest.unwrap();
             this.mIsPrivateMode = (privacy?.PrivacyMode ?? 0) > 0;
-            this.mIsReportEnabled = UserSessionContext.CompanyId != undefined;
-
+            console.log(`LocationReportEnabledManager.Init mIsPrivateMode:`, this.mIsPrivateMode);
             SetPrivateModeChangeListener(this);
             return this.shouldDeviceReportLocation();
         } finally {
@@ -28,23 +24,23 @@ export class LocationReportEnabledManager implements IPrivateModeChangeListener 
     private constructor() {}
 
     protected shouldDeviceReportLocation(): boolean {
-        return !this.mIsPrivateMode && this.mIsReportEnabled;
+        return !this.mIsPrivateMode && UserSessionContext.HasCompany;
         //return !this.mIsPrivateMode && (this.mIsReportEnabled || StaticAppSettings.getBoolAppSettings(AppUserSettingsEnum.doReportLocationWithoutCompany, false) );
     }
 
-    SetPrivateMode(isPrivate: boolean): void {
+    public SetPrivateMode(isPrivate: boolean): void {
+        console.log(`LocationReportEnabledManager.SetPrivateMode this.mIsPrivateMode ${this.mIsPrivateMode} called with isPrivate:`, isPrivate);
         this.mIsPrivateMode = isPrivate;
-        LocationService.GetInstance().UpdateLocationReportState(this.shouldDeviceReportLocation());
+        LocationService.GetInstance().UpdateLocationReportState(this.shouldDeviceReportLocation(), false);
     }
-    IsReportEnabled(): boolean {
-        return this.mIsReportEnabled;
+    public async UpdateReportStatus(): Promise<void> {
+        LocationService.GetInstance().UpdateLocationReportState(this.shouldDeviceReportLocation(), false);
     }
-    SetReportEnabled(value: boolean): void {
-        this.mIsReportEnabled = value;
-        LocationService.GetInstance().UpdateLocationReportState(this.shouldDeviceReportLocation());
+    public async RestartLocationAuthAndUpdateReportStatus(): Promise<void> {
+        LocationService.GetInstance().UpdateLocationReportState(this.shouldDeviceReportLocation(), true);
     }
+
     private mIsPrivateMode = false;
-    private mIsReportEnabled = false;
 
     private static _instance: LocationReportEnabledManager | undefined;
 }

@@ -169,6 +169,7 @@ export class MobileSessionKeyStore implements SessionKeyStorage {
         this.mDataStatus = 0;
         return this.Enqueue(async () => {
             await Promise.all([
+                Keychain.resetGenericPassword(this.PinOptions()),
                 Keychain.resetGenericPassword(this.RotationKeyOptions()),
                 Keychain.resetGenericPassword(this.SessionInfoOptions()),
                 Keychain.resetGenericPassword(this.BioSessionInfoOptions()),
@@ -340,10 +341,30 @@ export class MobileSessionKeyStore implements SessionKeyStorage {
     }
 
 
+    //------------- app-open PIN --------------
+    // Never biometric and never cleared by sign-out/Clear(): it locks the app on this device, not the account.
+
+    public HasPin(): Promise<boolean> {
+        return Keychain.hasGenericPassword(this.PinOptions());
+    }
+
+    /** The saved PIN, or null when none is saved. */
+    public async GetPin(): Promise<string | null> {
+        const creds = await Keychain.getGenericPassword(this.PinOptions());
+        return creds ? creds.password : null;
+    }
+
+    /** Saves the PIN, or removes it when null. */
+    public async SavePin(pin: string | null): Promise<void> {
+        if (pin === null) {
+            await Keychain.resetGenericPassword(this.PinOptions());
+            return;
+        }
+        const saved = await Keychain.setGenericPassword('AppPin', pin, { ...this.PinOptions(), ...NonBioAccessible });
+        if (!saved) throw new Error('keychain refused to save the PIN');
+    }
+
     //-----------------------------------------------------------
-
-
-
 
     public async SetBiometricsEnabled(enabled: boolean): Promise<void> {
         if (this.mDataStatus == 1 && this.mSessionKey && this.mIsBiometryEnabled != enabled) {
@@ -369,6 +390,10 @@ export class MobileSessionKeyStore implements SessionKeyStorage {
 
     private RotationKeyOptions(): Keychain.BaseOptions {
         return { service: BASE_SERVICE_NAME + '.rotationKey' };
+    }
+
+    private PinOptions(): Keychain.BaseOptions {
+        return { service: BASE_SERVICE_NAME + '.pin' };
     }
 
     private GpsSerialOptions(): Keychain.BaseOptions {

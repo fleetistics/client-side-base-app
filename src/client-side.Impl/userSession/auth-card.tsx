@@ -14,10 +14,11 @@ export function AuthCard(props: { title: string; description?: string; children:
     <KeyboardAvoidingView
       className="w-full flex-1"
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+      keyboardVerticalOffset={Platform.OS === 'ios' ? 80 : 0}
     >
       <ScrollView
         className="flex-1"
-        contentContainerClassName="grow items-center justify-center p-4"
+        contentContainerClassName="grow items-center justify-center p-4 pb-24"
         keyboardShouldPersistTaps="handled"
       >
         <View className="w-full max-w-[360px] gap-4 rounded-lg border border-border bg-card p-8 shadow-sm">
